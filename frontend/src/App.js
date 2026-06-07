@@ -21,7 +21,7 @@ function App() {
         <Route path="/print/:id" element={<PrintPreview />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      <Toaster position="top-right" richColors />
+      <Toaster position="bottom-right" richColors duration={2500} />
     </BrowserRouter>
   );
 }
