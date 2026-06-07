@@ -79,6 +79,10 @@ class Template(BaseModel):
     background_color: str = "#FFFFFF"
     background_image: str = ""
     elements: List[Dict[str, Any]] = []
+    back_enabled: bool = False
+    back_background_color: str = "#FFFFFF"
+    back_background_image: str = ""
+    back_elements: List[Dict[str, Any]] = []
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
@@ -90,6 +94,10 @@ class TemplateCreate(BaseModel):
     background_color: str = "#FFFFFF"
     background_image: str = ""
     elements: List[Dict[str, Any]] = []
+    back_enabled: bool = False
+    back_background_color: str = "#FFFFFF"
+    back_background_image: str = ""
+    back_elements: List[Dict[str, Any]] = []
 
 
 class TemplateUpdate(BaseModel):
@@ -99,6 +107,10 @@ class TemplateUpdate(BaseModel):
     background_color: Optional[str] = None
     background_image: Optional[str] = None
     elements: Optional[List[Dict[str, Any]]] = None
+    back_enabled: Optional[bool] = None
+    back_background_color: Optional[str] = None
+    back_background_image: Optional[str] = None
+    back_elements: Optional[List[Dict[str, Any]]] = None
 
 
 # ---------- Helpers ----------

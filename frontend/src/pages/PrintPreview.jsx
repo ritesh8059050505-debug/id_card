@@ -71,31 +71,44 @@ export default function PrintPreview() {
       const marginY = 12;
       const gapX = 5;
       const gapY = 5;
-      const rows = Math.floor((A4_H - marginY * 2 + gapY) / (CARD_H_MM + gapY));
+      // Compute physical card size from template aspect, keeping width = CR80 (85.6mm)
+      const cardW = CARD_W_MM;
+      const cardH = (template.height / template.width) * cardW;
+      const rows = Math.max(1, Math.floor((A4_H - marginY * 2 + gapY) / (cardH + gapY)));
       const perPage = cols * rows;
-      const nodes = cardsContainerRef.current.querySelectorAll("[data-card-node]");
 
-      for (let i = 0; i < nodes.length; i++) {
-        const node = nodes[i];
-        // Render the card to an image
-        const canvas = await html2canvas(node, {
-          backgroundColor: "#ffffff",
-          scale: 2,
-          useCORS: true,
-          logging: false,
-        });
-        const img = canvas.toDataURL("image/png");
-        const pageIdx = Math.floor(i / perPage);
-        const inPage = i % perPage;
-        const col = inPage % cols;
-        const row = Math.floor(inPage / cols);
-        if (pageIdx > 0 && inPage === 0) pdf.addPage();
-        const x = marginX + col * (CARD_W_MM + gapX);
-        const y = marginY + row * (CARD_H_MM + gapY);
-        pdf.addImage(img, "PNG", x, y, CARD_W_MM, CARD_H_MM);
+      const renderNodes = async (nodes, isFirstPass) => {
+        for (let i = 0; i < nodes.length; i++) {
+          const node = nodes[i];
+          const canvas = await html2canvas(node, {
+            backgroundColor: "#ffffff",
+            scale: 2,
+            useCORS: true,
+            logging: false,
+          });
+          const img = canvas.toDataURL("image/png");
+          const inPage = i % perPage;
+          const col = inPage % cols;
+          const row = Math.floor(inPage / cols);
+          if (i === 0 && !isFirstPass) pdf.addPage();
+          else if (i > 0 && inPage === 0) pdf.addPage();
+          const x = marginX + col * (cardW + gapX);
+          const y = marginY + row * (cardH + gapY);
+          pdf.addImage(img, "PNG", x, y, cardW, cardH);
+        }
+      };
+
+      const frontNodes = cardsContainerRef.current.querySelectorAll("[data-card-side='front']");
+      const backNodes = cardsContainerRef.current.querySelectorAll("[data-card-side='back']");
+
+      await renderNodes(frontNodes, true);
+      if (template.back_enabled && backNodes.length > 0) {
+        await renderNodes(backNodes, false);
       }
+
       pdf.save(`${template.name.replace(/\s+/g, "_")}_cards.pdf`);
-      toast.success(`Exported ${chosen.length} cards`);
+      const totalCards = chosen.length * (template.back_enabled ? 2 : 1);
+      toast.success(`Exported ${totalCards} cards${template.back_enabled ? " (front + back)" : ""}`);
     } catch (e) {
       console.error(e);
       toast.error("Export failed");
@@ -180,29 +193,51 @@ export default function PrintPreview() {
         {/* Right: print sheet preview */}
         <div className="flex-1 overflow-auto bg-zinc-100 p-10">
           <div className="mx-auto" style={{ width: 800 }}>
-            <div className="label-tiny mb-3">A4 PREVIEW · {chosen.length} cards</div>
-            <div
-              className="bg-white shadow-md mx-auto p-6"
-              style={{ aspectRatio: `${A4_W}/${A4_H}`, width: 700 }}
-              data-testid="a4-sheet"
-            >
-              <div
-                ref={cardsContainerRef}
-                className="grid gap-2"
-                style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}
-              >
-                {chosen.map((s) => (
-                  <CardPreview key={s.id} template={template} student={s} />
-                ))}
-                {chosen.length === 0 && (
-                  <div className="col-span-full text-center text-zinc-400 py-16">
-                    Select students from the left panel to preview cards.
-                  </div>
+            <div className="label-tiny mb-3">A4 PREVIEW · {chosen.length} {chosen.length === 1 ? "card" : "cards"}{template.back_enabled ? " × 2 sides" : ""}</div>
+            <div ref={cardsContainerRef}>
+              {/* Front sheet */}
+              <div className="mb-6">
+                {template.back_enabled && (
+                  <div className="label-tiny mb-2 text-[#0055FF]">Front</div>
                 )}
+                <div
+                  className="bg-white shadow-md mx-auto p-6"
+                  style={{ aspectRatio: `${A4_W}/${A4_H}`, width: 700 }}
+                  data-testid="a4-sheet"
+                >
+                  <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
+                    {chosen.map((s) => (
+                      <CardPreview key={`f-${s.id}`} template={template} student={s} side="front" />
+                    ))}
+                    {chosen.length === 0 && (
+                      <div className="col-span-full text-center text-zinc-400 py-16">
+                        Select students from the left panel to preview cards.
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
+
+              {/* Back sheet */}
+              {template.back_enabled && chosen.length > 0 && (
+                <div>
+                  <div className="label-tiny mb-2 text-[#0055FF]">Back</div>
+                  <div
+                    className="bg-white shadow-md mx-auto p-6"
+                    style={{ aspectRatio: `${A4_W}/${A4_H}`, width: 700 }}
+                    data-testid="a4-sheet-back"
+                  >
+                    <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
+                      {chosen.map((s) => (
+                        <CardPreview key={`b-${s.id}`} template={template} student={s} side="back" />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
             <div className="text-xs text-zinc-500 text-center mt-4">
-              Card size: 85.6 × 54 mm (CR80) · Sheet: A4 (210 × 297 mm)
+              Card: {template.width} × {template.height} px ({(85.6).toFixed(1)} × {((template.height/template.width)*85.6).toFixed(1)} mm) · Sheet: A4
             </div>
           </div>
         </div>
@@ -211,11 +246,15 @@ export default function PrintPreview() {
   );
 }
 
-function CardPreview({ template, student }) {
+function CardPreview({ template, student, side = "front" }) {
   // Display scale: render at template native size, but constrain to grid cell.
   // We let CSS auto-scale via container width.
   const containerRef = useRef(null);
   const [scale, setScale] = useState(1);
+
+  const elements = side === "back" ? (template.back_elements || []) : (template.elements || []);
+  const bgColor = side === "back" ? (template.back_background_color || "#fff") : (template.background_color || "#fff");
+  const bgImage = side === "back" ? template.back_background_image : template.background_image;
 
   useEffect(() => {
     const onResize = () => {
@@ -233,17 +272,19 @@ function CardPreview({ template, student }) {
     <div ref={containerRef} className="relative" style={{ aspectRatio: `${template.width}/${template.height}` }}>
       <div
         data-card-node
+        data-card-side={side}
         className="absolute top-0 left-0 origin-top-left bg-white"
         style={{
           width: template.width,
           height: template.height,
           transform: `scale(${scale})`,
-          backgroundColor: template.background_color || "#fff",
-          backgroundImage: template.background_image ? `url(${template.background_image})` : undefined,
+          backgroundColor: bgColor,
+          backgroundImage: bgImage ? `url(${bgImage})` : undefined,
           backgroundSize: "cover",
+          backgroundPosition: "center",
         }}
       >
-        {(template.elements || []).map((el) => (
+        {elements.map((el) => (
           <RenderElement key={el.id} el={el} student={student} />
         ))}
       </div>
