@@ -1,0 +1,66 @@
+{
+  "theme": "light",
+  "archetype": "4 (Swiss & High-Contrast)",
+  "typography": {
+    "heading_font": "Outfit",
+    "body_font": "Manrope",
+    "rules": {
+      "headings": "Tracking-tight, bold, never centered by default. Use fluid scaling for large headers.",
+      "body": "Highly legible, neutral, left-aligned.",
+      "labels": "Uppercase, tiny (text-xs), tracking-widest (tracking-[0.2em]) for section headers in the editor."
+    }
+  },
+  "colors": {
+    "background": "#FFFFFF",
+    "surface": "#F4F4F5",
+    "canvas_bg": "#F4F4F5",
+    "border": "#E4E4E7",
+    "text_primary": "#09090B",
+    "text_secondary": "#71717A",
+    "primary": "#0055FF",
+    "primary_hover": "#0044CC",
+    "destructive": "#FF3B30",
+    "selection_ring": "#0055FF"
+  },
+  "layout": {
+    "app_structure": "h-screen flex flex-col overflow-hidden",
+    "header": "h-14 border-b border-zinc-200 flex items-center justify-between px-4 bg-white z-10 shrink-0",
+    "main_editor": "flex-1 flex overflow-hidden",
+    "left_sidebar": "w-72 border-r border-zinc-200 bg-white overflow-y-auto flex flex-col shrink-0",
+    "center_canvas": "flex-1 bg-zinc-100/50 relative overflow-auto flex items-center justify-center p-8",
+    "right_sidebar": "w-72 border-l border-zinc-200 bg-white overflow-y-auto flex flex-col p-4 shrink-0",
+    "dashboard_grid": "grid grid-cols-1 md:grid-cols-3 gap-6 p-8",
+    "bento_grid_rules": "Use grid-cols-1 md:grid-cols-3 with gap-6 for dashboard widgets. Cards should have p-6."
+  },
+  "spacing_and_borders": {
+    "radius": "rounded-md",
+    "card_padding": "p-6",
+    "editor_element_padding": "p-2",
+    "border_width": "border"
+  },
+  "components": {
+    "buttons": "Shadcn buttons, rounded-md, active scale-95 transition-transform.",
+    "inputs": "Shadcn inputs, focus:ring-2 focus:ring-[#0055FF].",
+    "tabs": "Shadcn tabs for switching between 'Elements' and 'Layers' in the left sidebar.",
+    "canvas_card": "CR80 size ratio. Use aspect-[3.375/2.125]. E.g., w-[506px] h-[318px] for a comfortable editing size. bg-white shadow-[0_8px_32px_rgba(0,0,0,0.12)] relative.",
+    "draggable_element": "absolute cursor-move hover:ring-1 hover:ring-[#0055FF]/50. When active/selected: ring-2 ring-[#0055FF]."
+  },
+  "media": {
+    "placeholders": {
+      "student_photo": "https://images.unsplash.com/photo-1623366302587-b38b1ddaefd9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDN8MHwxfHNlYXJjaHwxfHxzdHVkZW50JTIwcG9ydHJhaXQlMjB3aGl0ZSUyMGJhY2tncm91bmR8ZW58MHx8fHwxNzgwODA2MzA5fDA&ixlib=rb-4.1.0&q=85",
+      "school_logo": "https://images.unsplash.com/photo-1738464024478-2a60ac914513?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTZ8MHwxfHNlYXJjaHwxfHx1bml2ZXJzaXR5JTIwbG9nbyUyMGVtYmxlbXxlbnwwfHx8fDE3ODA4MDYzMTB8MA&ixlib=rb-4.1.0&q=85",
+      "school_background": "https://images.unsplash.com/photo-1586144131462-fa2a2b6d070c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzV8MHwxfHNlYXJjaHwxfHxzY2hvb2wlMjBidWlsZGluZyUyMG1vZGVybnxlbnwwfHx8fDE3ODA4MDYzMDl8MA&ixlib=rb-4.1.0&q=85"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Implement the dashboard using pure HTML/Tailwind for layout and Shadcn for interactive components (Tables for student DB, Dialogs for adding students).",
+    "For the Editor: Create a strict 3-panel layout (h-screen minus header). Left: Tool palette & DB fields. Center: Canvas. Right: Properties inspector.",
+    "Canvas sizing: Represent a CR80 card (3.375 x 2.125 inches). Use CSS to scale it appropriately on screen while maintaining aspect ratio.",
+    "Use standard HTML5 Drag and Drop or a library like dnd-kit for element positioning. Bind text fields to Student DB columns (Name, Roll No, etc).",
+    "Add clear drop-zone highlighting for the canvas and strong selection rings (e.g., ring-2 ring-[#0055FF]) for active elements to mimic professional design tools like Figma.",
+    "Ensure the canvas is a pure div with relative positioning, and draggable elements inside are absolutely positioned.",
+    "Typography: Use 'Outfit' for headings and 'Manrope' for body text. Do not use Inter for headings.",
+    "Test IDs: Ensure all interactive elements have data-testid attributes (e.g., data-testid='add-text-btn', data-testid='export-pdf-btn').",
+    "Include a 'Preview & Export' flow/modal that displays multiple ID cards tiled on an A4 page layout for bulk printing."
+  ]
+}
